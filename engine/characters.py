@@ -1,4 +1,3 @@
-
 import math
 from PIL import ImageDraw
 
@@ -23,7 +22,6 @@ class Stickman:
         self.size = size
         self.expression = expression
 
-        # Individual character identity
         if name.lower() == "hero":
             self.outfit = (39, 105, 155)
             self.outfit_light = (66, 145, 195)
@@ -38,35 +36,17 @@ class Stickman:
 
         else:
             self.outfit = color
-            self.outfit_light = tuple(
-                min(255, c + 35) for c in color
-            )
-            self.outfit_dark = tuple(
-                max(0, c - 35) for c in color
-            )
+            self.outfit_light = tuple(min(255, c + 35) for c in color)
+            self.outfit_dark = tuple(max(0, c - 35) for c in color)
             self.hair_style = "short"
 
     def _line(self, draw, points, color, width):
-        points = [
-            (int(x), int(y))
-            for x, y in points
-        ]
-
-        draw.line(
-            points,
-            fill=color,
-            width=max(1, int(width)),
-            joint="curve"
-        )
+        points = [(int(x), int(y)) for x, y in points]
+        draw.line(points, fill=color, width=max(1, int(width)), joint="curve")
 
     def _joint(self, draw, x, y, radius, color):
         draw.ellipse(
-            (
-                int(x-radius),
-                int(y-radius),
-                int(x+radius),
-                int(y+radius)
-            ),
+            (int(x-radius), int(y-radius), int(x+radius), int(y+radius)),
             fill=color
         )
 
@@ -80,9 +60,7 @@ class Stickman:
         )
 
     def _hair(self, draw, x, y, r, s):
-
         if self.hair_style == "spiky":
-
             points = [
                 (x-r, y-8*s),
                 (x-r+4*s, y-30*s),
@@ -94,249 +72,128 @@ class Stickman:
                 (x+r, y+3*s),
                 (x-r, y+3*s)
             ]
-
-            draw.polygon(
-                [(int(a), int(b)) for a, b in points],
-                fill=self.HAIR
-            )
-
+            draw.polygon([(int(a), int(b)) for a, b in points], fill=self.HAIR)
         else:
-
             draw.pieslice(
-                (
-                    int(x-r),
-                    int(y-r-5*s),
-                    int(x+r),
-                    int(y+r/2)
-                ),
-                180,
-                360,
-                fill=self.HAIR
+                (int(x-r), int(y-r-5*s), int(x+r), int(y+r/2)),
+                180, 360, fill=self.HAIR
             )
-
             draw.ellipse(
                 (
-                    int(x-r+4*s),
-                    int(y-r+7*s),
-                    int(x-r/2),
-                    int(y-r/2+12*s)
+                    int(x-r+4*s), int(y-r+7*s),
+                    int(x-r/2), int(y-r/2+12*s)
                 ),
                 fill=self.HAIR
             )
 
-    def _face(self, draw, x, y, r, s, face):
-
+    def _face(self, draw, x, y, r, s, face, mouth_open=0):
         eye_y = y - 1*s
         eye_spacing = 12*s
 
-        # Ears
         for side in [-1, 1]:
-
             ex = x + side*r
-
             draw.ellipse(
                 (
-                    int(ex-7*s),
-                    int(y-5*s),
-                    int(ex+7*s),
-                    int(y+13*s)
+                    int(ex-7*s), int(y-5*s),
+                    int(ex+7*s), int(y+13*s)
                 ),
                 fill=self.SKIN,
                 outline=self.OUTLINE,
                 width=max(1, int(2*s))
             )
 
-        # Eye positions
         left_eye = x-eye_spacing
         right_eye = x+eye_spacing
 
-        if face == "surprised":
-            eye_h = 10*s
-        elif face == "happy":
-            eye_h = 3*s
-        else:
-            eye_h = 6*s
+        eye_h = 10*s if face == "surprised" else (3*s if face == "happy" else 6*s)
 
         for ex in [left_eye, right_eye]:
-
             if face == "happy":
-
                 draw.arc(
                     (
-                        int(ex-5*s),
-                        int(eye_y-3*s),
-                        int(ex+5*s),
-                        int(eye_y+7*s)
+                        int(ex-5*s), int(eye_y-3*s),
+                        int(ex+5*s), int(eye_y+7*s)
                     ),
-                    190,
-                    350,
+                    190, 350,
                     fill=self.OUTLINE,
                     width=max(2, int(3*s))
                 )
-
             else:
-
                 draw.ellipse(
                     (
-                        int(ex-4*s),
-                        int(eye_y-eye_h/2),
-                        int(ex+4*s),
-                        int(eye_y+eye_h/2)
+                        int(ex-4*s), int(eye_y-eye_h/2),
+                        int(ex+4*s), int(eye_y+eye_h/2)
                     ),
                     fill=self.OUTLINE
                 )
-
                 draw.ellipse(
                     (
-                        int(ex-2*s),
-                        int(eye_y-eye_h/2),
-                        int(ex),
-                        int(eye_y-eye_h/2+3*s)
+                        int(ex-2*s), int(eye_y-eye_h/2),
+                        int(ex), int(eye_y-eye_h/2+3*s)
                     ),
                     fill=self.WHITE
                 )
 
-        # Eyebrows
         brow_y = eye_y-11*s
 
         if face == "angry":
-
-            self._line(
-                draw,
-                [
-                    (left_eye-6*s, brow_y),
-                    (left_eye+4*s, brow_y+4*s)
-                ],
-                self.HAIR,
-                3*s
-            )
-
-            self._line(
-                draw,
-                [
-                    (right_eye-4*s, brow_y+4*s),
-                    (right_eye+6*s, brow_y)
-                ],
-                self.HAIR,
-                3*s
-            )
+            self._line(draw, [(left_eye-6*s, brow_y), (left_eye+4*s, brow_y+4*s)], self.HAIR, 3*s)
+            self._line(draw, [(right_eye-4*s, brow_y+4*s), (right_eye+6*s, brow_y)], self.HAIR, 3*s)
 
         elif face == "surprised":
-
             for ex in [left_eye, right_eye]:
+                self._line(draw, [(ex-5*s, brow_y), (ex+5*s, brow_y)], self.HAIR, 2*s)
 
-                self._line(
-                    draw,
-                    [
-                        (ex-5*s, brow_y),
-                        (ex+5*s, brow_y)
-                    ],
-                    self.HAIR,
-                    2*s
-                )
+        self._line(draw, [(x, y+3*s), (x+2*s, y+8*s)], self.SKIN_SHADOW, 2*s)
 
-        # Nose
-        self._line(
-            draw,
-            [
-                (x, y+3*s),
-                (x+2*s, y+8*s)
-            ],
-            self.SKIN_SHADOW,
-            2*s
-        )
-
-        # Mouth
-        if face == "happy":
-
-            draw.arc(
-                (
-                    int(x-12*s),
-                    int(y+5*s),
-                    int(x+12*s),
-                    int(y+23*s)
-                ),
-                0,
-                180,
-                fill=(130, 55, 60),
-                width=max(2, int(3*s))
-            )
-
-            draw.arc(
-                (
-                    int(x-9*s),
-                    int(y+8*s),
-                    int(x+9*s),
-                    int(y+18*s)
-                ),
-                0,
-                180,
-                fill=(255, 255, 255),
-                width=max(1, int(2*s))
-            )
-
-        elif face == "sad":
-
-            draw.arc(
-                (
-                    int(x-10*s),
-                    int(y+13*s),
-                    int(x+10*s),
-                    int(y+27*s)
-                ),
-                180,
-                360,
-                fill=(130, 55, 60),
-                width=max(2, int(3*s))
-            )
-
-        elif face == "surprised":
-
+        if mouth_open > 0.15:
+            mouth_h = (5 + 13*mouth_open)*s
             draw.ellipse(
                 (
-                    int(x-5*s),
-                    int(y+8*s),
-                    int(x+5*s),
-                    int(y+21*s)
+                    int(x-6*s), int(y+9*s),
+                    int(x+6*s), int(y+9*s+mouth_h)
                 ),
                 fill=(115, 45, 55)
             )
+            draw.arc(
+                (
+                    int(x-5*s), int(y+10*s),
+                    int(x+5*s), int(y+10*s+mouth_h)
+                ),
+                0, 180, fill=(220, 110, 115), width=max(1, int(s))
+            )
 
-        elif face == "angry":
+        elif face == "happy":
+            draw.arc(
+                (int(x-12*s), int(y+5*s), int(x+12*s), int(y+23*s)),
+                0, 180, fill=(130, 55, 60), width=max(2, int(3*s))
+            )
+            draw.arc(
+                (int(x-9*s), int(y+8*s), int(x+9*s), int(y+18*s)),
+                0, 180, fill=self.WHITE, width=max(1, int(2*s))
+            )
 
-            self._line(
-                draw,
-                [
-                    (x-8*s, y+17*s),
-                    (x+8*s, y+17*s)
-                ],
-                (120, 45, 50),
-                3*s
+        elif face == "sad":
+            draw.arc(
+                (int(x-10*s), int(y+13*s), int(x+10*s), int(y+27*s)),
+                180, 360, fill=(130, 55, 60), width=max(2, int(3*s))
+            )
+
+        elif face == "surprised":
+            draw.ellipse(
+                (int(x-5*s), int(y+8*s), int(x+5*s), int(y+21*s)),
+                fill=(115, 45, 55)
             )
 
         else:
+            self._line(draw, [(x-7*s, y+16*s), (x+7*s, y+16*s)], (120, 65, 65), 2*s)
 
-            self._line(
-                draw,
-                [
-                    (x-7*s, y+16*s),
-                    (x+7*s, y+16*s)
-                ],
-                (120, 65, 65),
-                2*s
-            )
-
-        # Cheeks
         for side in [-1, 1]:
-
             cx = x + side*19*s
-
             draw.ellipse(
                 (
-                    int(cx-5*s),
-                    int(y+8*s),
-                    int(cx+5*s),
-                    int(y+14*s)
+                    int(cx-5*s), int(y+8*s),
+                    int(cx+5*s), int(y+14*s)
                 ),
                 fill=(245, 155, 145)
             )
@@ -348,242 +205,145 @@ class Stickman:
         y,
         pose="standing",
         frame=0,
-        expression=None
+        expression=None,
+        animation_state=None
     ):
-
         s = self.size
-
         x = float(x)
         y = float(y)
 
         face = expression or self.expression
-
-        # Animation
         t = frame / 24.0
 
-        walking = pose in ("walking", "running")
+        state = animation_state or {}
 
-        if walking:
-            speed = 7 if pose == "running" else 4
-            cycle = math.sin(t*speed)
+        action = state.get("action", pose)
+
+        # الحركة القادمة من AnimationController
+        bounce = state.get("body_bounce", 0)
+        arm_swing = state.get("arm_swing", 0)
+        leg_swing = state.get("leg_swing", 0)
+        body_lean = state.get("body_lean", 0)
+        head_rotation = state.get("head_rotation", 0)
+        mouth_open = state.get("mouth_open", 0)
+
+        if animation_state is None:
+            if pose in ("walking", "running"):
+                speed = 7 if pose == "running" else 4
+                cycle = math.sin(t*speed)
+                bounce = abs(math.sin(t*8))*3*s
+                arm_swing = cycle*24*s
+                leg_swing = cycle*30*s
+            else:
+                cycle = 0
+                bounce = math.sin(t*2)*2*s
+
         else:
             cycle = 0
 
-        bounce = abs(math.sin(t*8))*3*s if walking else math.sin(t*2)*2*s
+        y -= bounce*s
+        x += body_lean*s*0.15
 
-        y -= bounce
-
-        # Proportions
         head_r = 38*s
         head_y = y
-
         neck_y = head_y + 33*s
         shoulder_y = head_y + 58*s
         waist_y = head_y + 139*s
         hip_y = waist_y + 4*s
-
         limb = 9*s
 
-        # Shadow
         draw.ellipse(
             (
-                int(x-46*s),
-                int(y+263*s),
-                int(x+46*s),
-                int(y+276*s)
+                int(x-46*s), int(y+263*s),
+                int(x+46*s), int(y+276*s)
             ),
             fill=(95, 105, 110)
         )
 
-        # Legs animation
-        if pose == "walking":
+        # Legs
+        if action in ("walking", "running", "dancing"):
+            leg_amount = leg_swing*s
+            knee_left = (x-17*s+leg_amount*.4, waist_y+53*s)
+            knee_right = (x+17*s-leg_amount*.4, waist_y+53*s)
+            foot_left = (x-27*s+leg_amount, waist_y+104*s)
+            foot_right = (x+27*s-leg_amount, waist_y+104*s)
 
-            leg_a = cycle*25*s
-            leg_b = -cycle*25*s
-
-            knee_left = (x-17*s+leg_a*.4, waist_y+53*s)
-            knee_right = (x+17*s+leg_b*.4, waist_y+53*s)
-
-            foot_left = (x-27*s+leg_a, waist_y+104*s)
-            foot_right = (x+27*s+leg_b, waist_y+104*s)
-
-        elif pose == "running":
-
-            leg_a = cycle*36*s
-            leg_b = -cycle*36*s
-
-            knee_left = (x-20*s+leg_a*.5, waist_y+40*s)
-            knee_right = (x+20*s+leg_b*.5, waist_y+40*s)
-
-            foot_left = (x-28*s+leg_a, waist_y+85*s)
-            foot_right = (x+28*s+leg_b, waist_y+85*s)
+        elif action == "jumping":
+            knee_left = (x-25*s, waist_y+35*s)
+            knee_right = (x+25*s, waist_y+35*s)
+            foot_left = (x-40*s, waist_y+70*s)
+            foot_right = (x+40*s, waist_y+70*s)
 
         elif pose == "sitting":
-
             knee_left = (x-48*s, waist_y+45*s)
             knee_right = (x+48*s, waist_y+45*s)
-
             foot_left = (x-65*s, waist_y+47*s)
             foot_right = (x+65*s, waist_y+47*s)
 
         else:
-
             knee_left = (x-18*s, waist_y+55*s)
             knee_right = (x+18*s, waist_y+55*s)
-
             foot_left = (x-28*s, waist_y+112*s)
             foot_right = (x+28*s, waist_y+112*s)
 
-        # Legs
         for hip, knee, foot in [
             ((x-15*s, hip_y), knee_left, foot_left),
             ((x+15*s, hip_y), knee_right, foot_right)
         ]:
-
-            self._line(
-                draw,
-                [hip, knee, foot],
-                self.OUTLINE,
-                limb+3*s
-            )
-
-            self._line(
-                draw,
-                [hip, knee, foot],
-                self.SKIN,
-                limb
-            )
-
-            self._joint(
-                draw,
-                *knee,
-                6*s,
-                self.SKIN
-            )
+            self._line(draw, [hip, knee, foot], self.OUTLINE, limb+3*s)
+            self._line(draw, [hip, knee, foot], self.SKIN, limb)
+            self._joint(draw, *knee, 6*s, self.SKIN)
 
         # Shoes
-        for foot, direction in [
-            (foot_left, -1),
-            (foot_right, 1)
-        ]:
-
+        for foot in [foot_left, foot_right]:
             fx, fy = foot
-
             self._rounded(
                 draw,
-                (
-                    fx-15*s,
-                    fy-7*s,
-                    fx+19*s,
-                    fy+9*s
-                ),
-                7*s,
-                (38, 43, 55),
-                self.OUTLINE,
-                2*s
+                (fx-15*s, fy-7*s, fx+19*s, fy+9*s),
+                7*s, (38, 43, 55), self.OUTLINE, 2*s
             )
-
-            self._line(
-                draw,
-                [
-                    (fx-10*s, fy+4*s),
-                    (fx+13*s, fy+4*s)
-                ],
-                (235, 235, 240),
-                2*s
-            )
+            self._line(draw, [(fx-10*s, fy+4*s), (fx+13*s, fy+4*s)], (235, 235, 240), 2*s)
 
         # Arms
-        if pose == "waving":
-
+        if action == "waving":
             left_hand = (x-57*s, shoulder_y+63*s)
-
-            wave_angle = math.sin(t*7)*12*s
-
-            right_hand = (
-                x+75*s+wave_angle,
-                shoulder_y-70*s
-            )
-
+            right_hand = (x+75*s+arm_swing*s*.15, shoulder_y-70*s)
             elbow_left = (x-47*s, shoulder_y+35*s)
             elbow_right = (x+48*s, shoulder_y-5*s)
 
-        elif pose == "walking":
+        elif action in ("walking", "running", "dancing"):
+            left_hand = (x-65*s-arm_swing*s, shoulder_y+45*s)
+            right_hand = (x+65*s+arm_swing*s, shoulder_y+45*s)
+            elbow_left = (x-35*s-arm_swing*s*.5, shoulder_y+22*s)
+            elbow_right = (x+35*s+arm_swing*s*.5, shoulder_y+22*s)
 
-            arm_a = cycle*24*s
-
-            left_hand = (x-65*s-arm_a, shoulder_y+45*s)
-            right_hand = (x+65*s+arm_a, shoulder_y+45*s)
-
-            elbow_left = (x-35*s-arm_a*.5, shoulder_y+22*s)
-            elbow_right = (x+35*s+arm_a*.5, shoulder_y+22*s)
-
-        elif pose == "running":
-
-            left_hand = (x-68*s-cycle*25*s, shoulder_y+10*s)
-            right_hand = (x+68*s+cycle*25*s, shoulder_y+80*s)
-
-            elbow_left = (x-38*s, shoulder_y-5*s)
-            elbow_right = (x+38*s, shoulder_y+50*s)
+        elif action == "jumping":
+            left_hand = (x-65*s, shoulder_y-25*s)
+            right_hand = (x+65*s, shoulder_y-25*s)
+            elbow_left = (x-45*s, shoulder_y-40*s)
+            elbow_right = (x+45*s, shoulder_y-40*s)
 
         else:
-
             left_hand = (x-65*s, shoulder_y+65*s)
             right_hand = (x+65*s, shoulder_y+65*s)
-
             elbow_left = (x-39*s, shoulder_y+32*s)
             elbow_right = (x+39*s, shoulder_y+32*s)
 
-        # Arms with sleeves and forearms
         for shoulder, elbow, hand in [
             ((x-30*s, shoulder_y), elbow_left, left_hand),
             ((x+30*s, shoulder_y), elbow_right, right_hand)
         ]:
+            self._line(draw, [shoulder, elbow], self.OUTLINE, 17*s)
+            self._line(draw, [shoulder, elbow], self.outfit, 12*s)
+            self._line(draw, [elbow, hand], self.OUTLINE, 12*s)
+            self._line(draw, [elbow, hand], self.SKIN, 7*s)
+            self._joint(draw, *elbow, 7*s, self.SKIN)
 
-            self._line(
-                draw,
-                [shoulder, elbow],
-                self.OUTLINE,
-                17*s
-            )
-
-            self._line(
-                draw,
-                [shoulder, elbow],
-                self.outfit,
-                12*s
-            )
-
-            self._line(
-                draw,
-                [elbow, hand],
-                self.OUTLINE,
-                12*s
-            )
-
-            self._line(
-                draw,
-                [elbow, hand],
-                self.SKIN,
-                7*s
-            )
-
-            self._joint(
-                draw,
-                *elbow,
-                7*s,
-                self.SKIN
-            )
-
-            # Hands
             hx, hy = hand
-
             draw.ellipse(
                 (
-                    int(hx-7*s),
-                    int(hy-7*s),
-                    int(hx+7*s),
-                    int(hy+7*s)
+                    int(hx-7*s), int(hy-7*s),
+                    int(hx+7*s), int(hy+7*s)
                 ),
                 fill=self.SKIN,
                 outline=self.OUTLINE,
@@ -591,44 +351,20 @@ class Stickman:
             )
 
         # Neck
-        self._line(
-            draw,
-            [
-                (x, neck_y),
-                (x, shoulder_y+2*s)
-            ],
-            self.SKIN,
-            15*s
-        )
+        self._line(draw, [(x, neck_y), (x, shoulder_y+2*s)], self.SKIN, 15*s)
 
         # Torso
-        torso_box = (
-            x-34*s,
-            shoulder_y-2*s,
-            x+34*s,
-            waist_y
-        )
-
         self._rounded(
             draw,
-            torso_box,
-            19*s,
-            self.OUTLINE
+            (x-34*s, shoulder_y-2*s, x+34*s, waist_y),
+            19*s, self.OUTLINE
         )
-
         self._rounded(
             draw,
-            (
-                x-30*s,
-                shoulder_y,
-                x+30*s,
-                waist_y-3*s
-            ),
-            16*s,
-            self.outfit
+            (x-30*s, shoulder_y, x+30*s, waist_y-3*s),
+            16*s, self.outfit
         )
 
-        # Shirt highlight
         draw.polygon(
             [
                 (int(x-26*s), int(shoulder_y+5*s)),
@@ -639,7 +375,6 @@ class Stickman:
             fill=self.outfit_light
         )
 
-        # Collar
         draw.polygon(
             [
                 (int(x-12*s), int(shoulder_y+1*s)),
@@ -649,82 +384,48 @@ class Stickman:
             fill=(245, 245, 245)
         )
 
-        # Shirt emblem
         draw.ellipse(
             (
-                int(x+9*s),
-                int(shoulder_y+33*s),
-                int(x+21*s),
-                int(shoulder_y+45*s)
+                int(x+9*s), int(shoulder_y+33*s),
+                int(x+21*s), int(shoulder_y+45*s)
             ),
             fill=(255, 220, 120)
         )
 
-        # Waist / belt
         self._rounded(
             draw,
-            (
-                x-29*s,
-                waist_y-7*s,
-                x+29*s,
-                waist_y+5*s
-            ),
-            4*s,
-            self.outfit_dark
+            (x-29*s, waist_y-7*s, x+29*s, waist_y+5*s),
+            4*s, self.outfit_dark
         )
 
-        # Head outline
+        # Head
+        head_x = x + head_rotation*s*.35
+
         draw.ellipse(
             (
-                int(x-head_r),
-                int(head_y-head_r),
-                int(x+head_r),
-                int(head_y+head_r)
+                int(head_x-head_r), int(head_y-head_r),
+                int(head_x+head_r), int(head_y+head_r)
             ),
             fill=self.OUTLINE
         )
 
-        # Face
         draw.ellipse(
             (
-                int(x-head_r+3*s),
-                int(head_y-head_r+3*s),
-                int(x+head_r-3*s),
-                int(head_y+head_r-3*s)
+                int(head_x-head_r+3*s), int(head_y-head_r+3*s),
+                int(head_x+head_r-3*s), int(head_y+head_r-3*s)
             ),
             fill=self.SKIN
         )
 
-        # Hair
-        self._hair(
-            draw,
-            x,
-            head_y,
-            head_r,
-            s
-        )
+        self._hair(draw, head_x, head_y, head_r, s)
+        self._face(draw, head_x, head_y, head_r, s, face, mouth_open)
 
-        # Face details
-        self._face(
-            draw,
-            x,
-            head_y,
-            head_r,
-            s,
-            face
-        )
-
-        # Highlight on head
         draw.arc(
             (
-                int(x-head_r+7*s),
-                int(head_y-head_r+7*s),
-                int(x+head_r-7*s),
-                int(head_y+head_r-7*s)
+                int(head_x-head_r+7*s), int(head_y-head_r+7*s),
+                int(head_x+head_r-7*s), int(head_y+head_r-7*s)
             ),
-            195,
-            270,
+            195, 270,
             fill=(255, 235, 215),
             width=max(1, int(2*s))
         )
-
