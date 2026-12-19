@@ -1,115 +1,90 @@
+from character import Character, CharacterStyle
+from animation import Animator
 
-import math
 
+class CharacterController:
 
-class AnimationController:
+    VALID_STATES = [
+        "idle",
+        "walk",
+        "wave",
+        "point",
+        "think",
+        "sad",
+        "angry",
+        "surprised",
+        "laugh"
+    ]
 
-    def __init__(self, fps=24):
-        self.fps = fps
-        self.current_action = "idle"
-        self.previous_action = "idle"
-        self.action_start = 0
-        self.transition_duration = 12
+    def __init__(
+        self,
+        name="Character",
+        style=None,
+        scale=1.0,
+        x=0,
+        y=0,
+        facing=1
+    ):
 
-    def set_action(self, action, frame):
-
-        if action != self.current_action:
-            self.previous_action = self.current_action
-            self.current_action = action
-            self.action_start = frame
-
-    def get_state(self, frame):
-
-        t = frame / self.fps
-
-        elapsed = frame - self.action_start
-
-        transition = min(
-            1.0,
-            elapsed / self.transition_duration
+        self.character = Character(
+            name,
+            style or CharacterStyle(),
+            scale
         )
 
-        state = {
-            "action": self.current_action,
-            "time": t,
-            "elapsed": elapsed,
-            "transition": transition,
-            "body_bounce": 0.0,
-            "head_rotation": 0.0,
-            "arm_swing": 0.0,
-            "leg_swing": 0.0,
-            "body_lean": 0.0,
-            "mouth_open": 0.0,
-        }
+        self.animator = Animator()
 
-        phase = t * 2 * math.pi
+        self.x = x
+        self.y = y
 
-        action = self.current_action
+        self.facing = facing
 
-        if action == "idle":
+        self.talking = False
 
-            state["body_bounce"] = math.sin(phase * 0.5) * 2
-            state["head_rotation"] = math.sin(phase * 0.3) * 2
+        self.visible = True
 
-        elif action == "walking":
+    def play(self, state, talking=None):
 
-            state["body_bounce"] = abs(math.sin(phase * 2)) * 4
-            state["arm_swing"] = math.sin(phase * 2) * 24
-            state["leg_swing"] = math.sin(phase * 2) * 30
+        if state not in self.VALID_STATES:
 
-        elif action == "running":
-
-            state["body_bounce"] = abs(math.sin(phase * 3)) * 9
-            state["arm_swing"] = math.sin(phase * 3) * 38
-            state["leg_swing"] = math.sin(phase * 3) * 45
-            state["body_lean"] = 12
-
-        elif action == "talking":
-
-            state["body_bounce"] = math.sin(phase * 1.5) * 1.5
-            state["head_rotation"] = math.sin(phase) * 3
-            state["mouth_open"] = (
-                0.5 + 0.5 * math.sin(phase * 4)
+            raise ValueError(
+                f"Invalid animation: {state}"
             )
 
-        elif action == "waving":
+        self.animator.set_state(state)
 
-            state["arm_swing"] = math.sin(phase * 3) * 35
-            state["body_bounce"] = math.sin(phase * 2) * 2
+        if talking is not None:
 
-        elif action == "jumping":
+            self.talking = talking
 
-            state["body_bounce"] = abs(
-                math.sin(elapsed / self.fps * math.pi * 2)
-            ) * 65
+    def set_position(self, x, y):
 
-            state["leg_swing"] = math.sin(phase) * 15
+        self.x = x
+        self.y = y
 
-        elif action == "thinking":
+    def look_at(self, target_x):
 
-            state["head_rotation"] = -8
-            state["body_bounce"] = math.sin(phase * 0.5)
+        self.facing = 1 if target_x >= self.x else -1
 
-        elif action == "laughing":
+    def tick_and_draw(self, image, dt):
 
-            state["body_bounce"] = abs(math.sin(phase * 5)) * 7
-            state["head_rotation"] = math.sin(phase * 4) * 5
-            state["mouth_open"] = 1.0
+        if not self.visible:
+            return
 
-        elif action == "surprised":
-
-            state["body_bounce"] = (
-                -12 if elapsed < 5 else 0
+        pose, expression, blink, mouth = (
+            self.animator.update(
+                dt,
+                self.talking
             )
+        )
 
-            state["head_rotation"] = 0
-            state["mouth_open"] = 1.0
-
-        elif action == "dancing":
-
-            state["body_bounce"] = abs(math.sin(phase * 2)) * 12
-            state["arm_swing"] = math.sin(phase * 2) * 45
-            state["leg_swing"] = math.sin(phase * 2) * 35
-            state["body_lean"] = math.sin(phase) * 12
-
-        return state
+        self.character.draw(
+            image,
+            self.x,
+            self.y,
+            pose,
+            expression,
+            self.facing,
+            blink,
+            mouth
+        )
