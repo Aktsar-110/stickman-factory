@@ -1,6 +1,6 @@
 **ملف: engine/animation.py**
 
-```python
+
 import os
 import math
 
@@ -287,4 +287,3 @@ def generate_frames(idea):
         )
 
     print("Animation frames generated.")
-```
