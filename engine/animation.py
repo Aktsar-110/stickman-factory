@@ -1,3 +1,6 @@
+**ملف: engine/animation.py**
+
+```python
 import os
 import math
 
@@ -31,66 +34,230 @@ def get_font(size):
     return ImageFont.load_default()
 
 
-def draw_background(draw):
+def gradient_background():
 
-    draw.rectangle(
-        (0, 0, WIDTH, HEIGHT),
-        fill=(250, 250, 250)
+    image = Image.new(
+        "RGB",
+        (WIDTH, HEIGHT)
     )
 
-    # Ground
-    draw.line(
-        (0, 950, WIDTH, 950),
-        fill=(180, 180, 180),
-        width=3
+    pixels = image.load()
+
+    top = (100, 190, 245)
+    bottom = (220, 240, 255)
+
+    for y in range(HEIGHT):
+
+        ratio = y / HEIGHT
+
+        color = tuple(
+            int(top[i] * (1-ratio) + bottom[i] * ratio)
+            for i in range(3)
+        )
+
+        for x in range(WIDTH):
+            pixels[x, y] = color
+
+    return image
+
+
+def draw_cloud(draw, x, y):
+
+    color = (255, 255, 255)
+
+    draw.ellipse(
+        (x, y, x+90, y+55),
+        fill=color
+    )
+
+    draw.ellipse(
+        (x+30, y-25, x+100, y+50),
+        fill=color
+    )
+
+    draw.ellipse(
+        (x+65, y, x+140, y+55),
+        fill=color
+    )
+
+
+def draw_building(draw, x, width, height, color):
+
+    ground = 850
+    top = ground - height
+
+    draw.rectangle(
+        (x, top, x+width, ground),
+        fill=color
+    )
+
+    # Roof
+    draw.rectangle(
+        (x-8, top-12, x+width+8, top),
+        fill=(65, 85, 110)
+    )
+
+    # Windows
+    for wx in range(x+15, x+width-10, 35):
+
+        for wy in range(top+25, ground-20, 45):
+
+            draw.rounded_rectangle(
+                (wx, wy, wx+18, wy+25),
+                radius=3,
+                fill=(255, 220, 130)
+            )
+
+
+def draw_tree(draw, x, y):
+
+    draw.rectangle(
+        (x-8, y, x+8, y+100),
+        fill=(120, 75, 40)
+    )
+
+    draw.ellipse(
+        (x-45, y-75, x+45, y+15),
+        fill=(65, 160, 85)
+    )
+
+    draw.ellipse(
+        (x-30, y-110, x+40, y-20),
+        fill=(75, 180, 95)
+    )
+
+
+def draw_city(image):
+
+    draw = ImageDraw.Draw(image)
+
+    # Sun
+    draw.ellipse(
+        (520, 100, 630, 210),
+        fill=(255, 220, 100)
+    )
+
+    # Clouds
+    draw_cloud(draw, 80, 180)
+    draw_cloud(draw, 330, 260)
+
+    # City buildings
+    buildings = [
+        (0, 125, 280, (120, 155, 185)),
+        (125, 120, 360, (100, 140, 175)),
+        (245, 135, 310, (145, 165, 185)),
+        (380, 120, 400, (110, 150, 185)),
+        (510, 115, 300, (135, 160, 185)),
+        (625, 95, 350, (100, 135, 170))
+    ]
+
+    for x, width, height, color in buildings:
+
+        draw_building(
+            draw,
+            x,
+            width,
+            height,
+            color
+        )
+
+    # Grass
+    draw.rectangle(
+        (0, 850, WIDTH, 980),
+        fill=(105, 190, 105)
+    )
+
+    # Trees
+    draw_tree(draw, 90, 830)
+    draw_tree(draw, 620, 830)
+
+    # Sidewalk
+    draw.rectangle(
+        (0, 960, WIDTH, 1050),
+        fill=(210, 210, 210)
+    )
+
+    # Road
+    draw.rectangle(
+        (0, 1050, WIDTH, HEIGHT),
+        fill=(65, 70, 80)
+    )
+
+    # Road markings
+    for x in range(0, WIDTH, 180):
+
+        draw.rectangle(
+            (x, 1135, x+90, 1145),
+            fill=(255, 255, 255)
+        )
+
+
+def draw_shadow(draw, x, y):
+
+    draw.ellipse(
+        (x-65, y-10, x+65, y+15),
+        fill=(120, 130, 130)
     )
 
 
 def create_scene(frame, idea):
 
-    image = Image.new(
-        "RGB",
-        (WIDTH, HEIGHT),
-        (250, 250, 250)
-    )
+    image = gradient_background()
+
+    draw_city(image)
 
     draw = ImageDraw.Draw(image)
 
-    draw_background(draw)
+    # Title
+    font = get_font(27)
 
-    title_font = get_font(28)
-
-    draw.text(
-        (35, 65),
-        idea[:55],
-        fill=(30, 30, 30),
-        font=title_font
+    draw.rounded_rectangle(
+        (30, 35, WIDTH-30, 100),
+        radius=18,
+        fill=(255, 255, 255)
     )
 
-    # Animation timing
+    draw.text(
+        (50, 52),
+        idea[:40],
+        fill=(35, 45, 65),
+        font=font
+    )
+
+    # Characters
     t = frame / FPS
 
-    # Hero movement
-    hero_x = int(220 + 25 * math.sin(t * 2))
-    hero_y = 450
+    hero_x = int(220 + 20 * math.sin(t * 2))
+
+    friend_x = 490
+
+    character_y = 700
+
+    draw_shadow(
+        draw,
+        hero_x,
+        970
+    )
+
+    draw_shadow(
+        draw,
+        friend_x,
+        970
+    )
 
     HERO.draw(
         draw,
         hero_x,
-        hero_y,
+        character_y,
         pose="walking",
         frame=frame,
         expression="happy"
     )
 
-    # Friend
-    friend_x = 490
-    friend_y = 450
-
     FRIEND.draw(
         draw,
         friend_x,
-        friend_y,
+        character_y,
         pose="waving",
         frame=frame,
         expression="happy"
@@ -106,7 +273,7 @@ def generate_frames(idea):
         exist_ok=True
     )
 
-    print("Generating animation frames...")
+    print("Generating cartoon city scene...")
 
     for frame in range(TOTAL_FRAMES):
 
@@ -119,4 +286,5 @@ def generate_frames(idea):
             f"output/frames/{frame:04d}.png"
         )
 
-    print(f"Generated {TOTAL_FRAMES} frames.")
+    print("Animation frames generated.")
+```
