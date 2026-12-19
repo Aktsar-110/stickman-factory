@@ -1,6 +1,4 @@
-ملف: engine/characters.py
 
-```python
 import math
 from PIL import ImageDraw
 
@@ -729,4 +727,4 @@ class Stickman:
             fill=(255, 235, 215),
             width=max(1, int(2*s))
         )
-```
+
