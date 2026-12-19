@@ -1,5 +1,3 @@
-**ملف: engine/animation.py**
-
 
 import os
 import math
