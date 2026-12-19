@@ -1,0 +1,45 @@
+name: Stickman Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: "Video idea"
+        required: true
+        type: string
+        default: "Two friends meet"
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: |
+          pip install -r requirements.txt
+
+      - name: Generate video
+        env:
+          IDEA: ${{ inputs.idea }}
+        run: |
+          python pipeline.py --idea "$IDEA"
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-video
+          path: output/stickman.mp4
+          retention-days: 7
