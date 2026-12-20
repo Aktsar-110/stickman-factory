@@ -130,3 +130,37 @@ class Animator:
             )
 
         return pose, expression, blink, mouth
+from pathlib import Path
+from PIL import Image
+
+
+def generate_frames(idea):
+
+    WIDTH = 720
+    HEIGHT = 1280
+
+    FPS = 24
+    DURATION = 5
+
+    TOTAL_FRAMES = FPS * DURATION
+
+    output_dir = Path("output/frames")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    for frame_number in range(TOTAL_FRAMES):
+
+        frame = Image.new(
+            "RGB",
+            (WIDTH, HEIGHT),
+            (240, 240, 240)
+        )
+
+        create_scene(frame, idea)
+
+        frame_path = output_dir / f"{frame_number:04d}.png"
+
+        frame.save(frame_path)
+
+    print(f"Generated {TOTAL_FRAMES} frames successfully.")
+
+    return output_dir
