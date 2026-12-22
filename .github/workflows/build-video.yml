@@ -89,7 +89,7 @@ jobs:
             --format "${{ inputs.format }}"
             --duration "${{ inputs.duration }}"
             --language "${{ inputs.language }}"
-            --output output/final.mp4
+            --output rendered/final.mp4
           )
 
           if [ "${{ inputs.voice }}" = "true" ]; then
