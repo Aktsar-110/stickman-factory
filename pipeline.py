@@ -30,7 +30,7 @@ def main():
 
     parser.add_argument(
         "--output",
-        default="output/final.mp4"
+        default="rendered/final.mp4"
     )
 
     parser.add_argument("--preview", action="store_true")
