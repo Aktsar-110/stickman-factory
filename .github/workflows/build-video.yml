@@ -106,8 +106,8 @@ jobs:
 
           path: |
 
-            output/final.mp4
-            output/work/storyboard.json
-            output/work/captions.srt
+              rendered/final.mp4
+              rendered/work/storyboard.json
+              rendered/work/captions.srt
 
           retention-days: 7
