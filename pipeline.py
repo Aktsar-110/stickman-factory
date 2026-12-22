@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Stickman Factory — free, code-first animated video pipeline."""
 
 import argparse
-
 from pathlib import Path
+
 from engine.project import build_project
 from engine.renderer import render_project
 
 
 def main():
-
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Create a stickman story video."
+    )
 
     parser.add_argument("--idea", required=True)
 
@@ -53,11 +53,7 @@ def main():
     )
 
     output = Path(args.output)
-
-    output.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     render_project(project, output)
 
