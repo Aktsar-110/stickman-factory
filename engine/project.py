@@ -197,7 +197,7 @@ def build_project(
         24,
         language,
         scenes,
-        "output/work",
+        "rendered/work",
         voice
     )
 
