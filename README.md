@@ -1,18 +1,30 @@
 # Stickman Factory
 
-AI-powered automated Stickman animation generator.
+A code-first stickman animation pipeline.
 
 ## Features
 
-- Automated story generation
-- Stickman character animation
-- AI voice generation
-- Automatic subtitles
-- Sound effects
-- MP4 video rendering
-- Telegram integration
-- YouTube publishing
+- Procedural stickman characters
+- Six-scene storyboard
+- Arabic and English
+- Portrait and landscape video
+- FFmpeg rendering
+- Optional online voice
+- GitHub Actions support
 
-## Architecture
+## Requirements
 
-Python + Pillow + FFmpeg + Kokoro TTS
+- Python 3.10+
+- FFmpeg
+- Pillow
+
+## Run
+
+```bash
+pip install -r requirements.txt
+
+python pipeline.py \
+  --idea "A fictional president faces a political crisis" \
+  --format portrait \
+  --duration 45 \
+  --language en
