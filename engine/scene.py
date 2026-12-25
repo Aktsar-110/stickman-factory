@@ -67,47 +67,70 @@ def render_frame(project, scene, scene_index, local_t, global_t):
         "stage":((41,28,55),(119,68,73)),
     }
     top,bottom=palettes.get(scene.visual,palettes["stage"])
-    im=_gradient((w,h),top,bottom); d=ImageDraw.Draw(im,"RGBA")
+    if getattr(scene, "image_path", ""):
+        # Still-image mode: fit the supplied image to the canvas and apply a gentle Ken Burns push-in.
+        source = Image.open(scene.image_path).convert("RGB")
+        sw, sh = source.size
+        scale = max(w / sw, h / sh)
+        nw, nh = int(sw * scale), int(sh * scale)
+        source = source.resize((nw, nh), Image.Resampling.LANCZOS)
+        left, top_crop = (nw - w) // 2, (nh - h) // 2
+        source = source.crop((left, top_crop, left + w, top_crop + h))
+        zoom = 1.0 + 0.045 * min(1.0, max(0.0, local_t / max(0.01, scene.seconds)))
+        zw, zh = int(w * zoom), int(h * zoom)
+        source = source.resize((zw, zh), Image.Resampling.LANCZOS)
+        dx, dy = (zw - w) // 2, (zh - h) // 2
+        im = source.crop((dx, dy, dx + w, dy + h)).convert("RGBA")
+        # Slight dark overlay keeps titles and captions readable.
+        shade = Image.new("RGBA", (w, h), (0, 0, 0, 42))
+        im = Image.alpha_composite(im, shade)
+        d=ImageDraw.Draw(im,"RGBA")
+    else:
+        im=_gradient((w,h),top,bottom); d=ImageDraw.Draw(im,"RGBA")
     # Atmospheric spotlights and skyline
     for i in range(5):
         x=int(w*(i+.5)/5)
         d.ellipse((x-w*.13,h*.08,x+w*.13,h*.72),fill=(255,220,160,13))
     ground=int(h*.78)
-    d.rectangle((0,ground,w,h),fill=(18,24,34,255))
+    if not getattr(scene, "image_path", ""):
+        d.rectangle((0,ground,w,h),fill=(18,24,34,255))
     # Background architecture
-    if scene.visual=="palace":
+    if not getattr(scene, "image_path", "") and scene.visual=="palace":
         for x in (w*.18,w*.5,w*.82):
             d.rectangle((x-w*.07,h*.24,x+w*.07,ground),fill=(48,57,77),outline=(170,150,120),width=3)
             d.arc((x-w*.07,h*.15,x+w*.07,h*.38),180,360,fill=(205,180,130),width=5)
         d.polygon([(w*.1,h*.24),(w*.5,h*.08),(w*.9,h*.24)],fill=(80,64,69))
-    elif scene.visual=="podium":
+    elif not getattr(scene, "image_path", "") and scene.visual=="podium":
         d.rectangle((w*.08,h*.15,w*.92,h*.22),fill=(135,43,52))
         for i in range(7):
             x=w*(.12+i*.12)
             d.ellipse((x-7,h*.18-7,x+7,h*.18+7),fill=(235,205,125))
-    elif scene.visual=="street":
+    elif not getattr(scene, "image_path", "") and scene.visual=="street":
         for i in range(7):
             x=i*w/7
             bh=h*(.25+(i%3)*.08)
             d.rectangle((x,ground-bh,x+w/10,ground),fill=(39,56,70))
             for yy in range(int(ground-bh+20),ground-20,35):
                 d.rectangle((x+10,yy,x+22,yy+13),fill=(210,178,112,100))
-    elif scene.visual=="newsroom":
+    elif not getattr(scene, "image_path", "") and scene.visual=="newsroom":
         d.rectangle((w*.08,h*.12,w*.92,h*.36),fill=(10,19,31),outline=(90,145,165),width=4)
         d.text((w*.13,h*.18),"BREAKING  •  UPDATE",font=font(max(18,int(w*.035)),True),fill=(245,205,95))
     # Stage platform
-    d.rectangle((0,ground,w,h),fill=(21,27,37))
-    d.line((0,ground,w,ground),fill=(210,175,105),width=max(2,int(h*.004)))
+    if not getattr(scene, "image_path", ""):
+        d.rectangle((0,ground,w,h),fill=(21,27,37))
+        d.line((0,ground,w,ground),fill=(210,175,105),width=max(2,int(h*.004)))
     # Props on alternate sides
     prop_x=int(w*(.78 if scene_index%2==0 else .22))
-    _prop(d,scene.prop,prop_x,int(h*.55),min(w,h)/1000)
+    if not getattr(scene, "image_path", ""):
+        _prop(d,scene.prop,prop_x,int(h*.55),min(w,h)/1000)
     # Characters
     scale=min(w,h)/760
     center=w*.48
     pose={"look":"think","speech":"speech","argue":"angry","surprise":"surprise","react":"sad","laugh":"laugh"}.get(scene.action,"idle")
-    draw_character(im,int(center),ground,scale=scale*1.05,role="leader",pose=pose,t=global_t,label="LEADER")
-    if scene_index in (2,3,4):
-        draw_character(im,int(w*.23),ground,scale=scale*.82,role="general",pose="point" if scene_index==3 else "idle",t=global_t*.9,label="GENERAL")
+    if not getattr(scene, "image_path", ""):
+        draw_character(im,int(center),ground,scale=scale*1.05,role="leader",pose=pose,t=global_t,label="LEADER")
+        if scene_index in (2,3,4):
+            draw_character(im,int(w*.23),ground,scale=scale*.82,role="general",pose="point" if scene_index==3 else "idle",t=global_t*.9,label="GENERAL")
     # Camera push-in simulated by title / framing movement kept subtle
     title=scene.heading
     margin=int(w*.06)
