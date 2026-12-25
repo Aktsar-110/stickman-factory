@@ -60,9 +60,9 @@ def render_project(project, output):
             )
 
             if image.mode == "RGBA":
-    image = image.convert("RGB")
-elif image.mode != "RGB":
-    image = image.convert("RGB")
+                image = image.convert("RGB")
+            elif image.mode != "RGB":
+                image = image.convert("RGB")
             image.save(
                 frames / f"frame_{frame_number:06d}.jpg",
                 quality=88
