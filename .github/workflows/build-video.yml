@@ -101,6 +101,7 @@ jobs:
           fi
 
           python pipeline.py "${ARGS[@]}"
+          ARGS+=(--images assets/scenes)
 
       - uses: actions/upload-artifact@v4
 
