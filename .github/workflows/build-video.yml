@@ -80,6 +80,10 @@ jobs:
             pip install edge-tts
           fi
 
+      - name: Prepare output folders
+        run: |
+          if [ -f output ]; then rm output; fi
+          mkdir -p output/work
       - name: Render
 
         run: |
