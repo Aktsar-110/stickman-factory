@@ -99,9 +99,9 @@ jobs:
           if [ "${{ inputs.voice }}" = "true" ]; then
             ARGS+=(--voice)
           fi
-
-          python pipeline.py "${ARGS[@]}"
           ARGS+=(--images assets/scenes)
+          python pipeline.py "${ARGS[@]}"
+          
 
       - uses: actions/upload-artifact@v4
 
