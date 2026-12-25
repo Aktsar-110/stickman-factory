@@ -87,10 +87,7 @@ def render_frame(project, scene, scene_index, local_t, global_t):
         d=ImageDraw.Draw(im,"RGBA")
     else:
         im=_gradient((w,h),top,bottom); d=ImageDraw.Draw(im,"RGBA")
-    # Atmospheric spotlights and skyline
-    for i in range(5):
-        x=int(w*(i+.5)/5)
-        d.ellipse((x-w*.13,h*.08,x+w*.13,h*.72),fill=(255,220,160,13))
+
     ground=int(h*.78)
     if not getattr(scene, "image_path", ""):
         d.rectangle((0,ground,w,h),fill=(18,24,34,255))
@@ -131,33 +128,8 @@ def render_frame(project, scene, scene_index, local_t, global_t):
         draw_character(im,int(center),ground,scale=scale*1.05,role="leader",pose=pose,t=global_t,label="LEADER")
         if scene_index in (2,3,4):
             draw_character(im,int(w*.23),ground,scale=scale*.82,role="general",pose="point" if scene_index==3 else "idle",t=global_t*.9,label="GENERAL")
-    # Camera push-in simulated by title / framing movement kept subtle
-    title=scene.heading
-    margin=int(w*.06)
-    d.rounded_rectangle((margin,int(h*.055),w-margin,int(h*.15)),radius=18,fill=(8,14,24,175),outline=(238,194,105,180),width=2)
-    f=font(max(18,int(w*.038)),True)
-    bb=d.textbbox((0,0),title,font=f); tw=bb[2]-bb[0]
-    d.text(((w-tw)/2,int(h*.08)),title,font=f,fill=(255,239,205))
-    # Captions: high-contrast lower third
-    caption=scene.narration
-    cf=font(max(18,int(w*.033)))
-    box_y=int(h*.84)
-    d.rounded_rectangle((margin,box_y,w-margin,int(h*.96)),radius=18,fill=(5,10,18,218),outline=(255,255,255,45),width=2)
-    # Wrap by pixel width
-    words=caption.split(); lines=[]; line=""
-    for word in words:
-        trial=(line+" "+word).strip()
-        if d.textbbox((0,0),trial,font=cf)[2] <= w-2*margin-35: line=trial
-        else:
-            if line: lines.append(line)
-            line=word
-    if line: lines.append(line)
-    line_h=int(h*.042); max_lines=3
-    lines=lines[:max_lines]
-    y=box_y+(int(h*.12)-len(lines)*line_h)//2
-    for ln in lines:
-        bb=d.textbbox((0,0),ln,font=cf); d.text(((w-(bb[2]-bb[0]))/2,y),ln,font=cf,fill=(255,255,255))
-        y+=line_h
+
+
     # Progress indicator
     total=len(project.scenes)
     d.rectangle((0,h-8,w,h),fill=(255,255,255,45))
