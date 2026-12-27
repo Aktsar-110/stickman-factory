@@ -16,7 +16,7 @@ jobs:
       - run: pip install "Pillow>=10" numpy edge-tts
       - name: Make video
         env:
-          VOICE: ar-SA-HamedNeural
+          VOICE: ar-SY-LaithNeural
         run: |
           ZIP=$(ls short3-project*.zip 2>/dev/null | head -1)
           if [ -n "$ZIP" ]; then unzip -oq "$ZIP" 'short3/*'; fi
